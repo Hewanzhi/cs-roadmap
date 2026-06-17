@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}浏览所有学习方向{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>📚 探索所有学习方向</h1>
+    <p class="hero-subtitle">8 个专业方向，找到最适合你的那一条路</p>
+</div>
+
+<div class="tracks-grid">
+    {% for track in tracks %}
+    <div class="track-browse-card">
+        <div class="track-browse-header">
+            <span class="track-icon-large">{{ track.icon }}</span>
+        </div>
+        <h2>{{ track.name }}</h2>
+        <p class="track-short-desc">{{ track.description }}</p>
+        <div class="track-stages-count">
+            <span>{{ track.stages|length }} 个学习阶段</span>
+        </div>
+        <div class="track-tags">
+            {% for tag in track.tags[:4] %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('roadmap_detail', track_id=track.id) }}" class="btn-secondary">
+            查看完整路线 →
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

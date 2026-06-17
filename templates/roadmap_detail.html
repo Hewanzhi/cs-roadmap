@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{{ track.name }} — 完整学习路线{% endblock %}
+
+{% block content %}
+<a href="javascript:history.back()" class="back-link">← 返回</a>
+
+<div class="detail-header">
+    <div class="detail-title-row">
+        <span class="track-icon-huge">{{ track.icon }}</span>
+        <div>
+            <h1>{{ track.name }}</h1>
+            <p class="detail-subtitle">{{ track.description }}</p>
+        </div>
+    </div>
+    <div class="detail-meta">
+        <div class="meta-stat">
+            <span class="meta-value">{{ personalized_stages|length }}</span>
+            <span class="meta-label">学习阶段</span>
+        </div>
+        <div class="meta-stat">
+            <span class="meta-value">{{ total_hours }}+</span>
+            <span class="meta-label">预估学时</span>
+        </div>
+        <div class="meta-stat">
+            <span class="meta-value">{{ total_months_range }}</span>
+            <span class="meta-label">个月完成</span>
+        </div>
+    </div>
+    <div class="suitable-box">
+        <strong>👤 适合人群：</strong>{{ track.suitable_for }}
+    </div>
+</div>
+
+<!-- 个性化建议横幅 -->
+<div class="personalized-banner">
+    <div class="banner-icon">🎯</div>
+    <div class="banner-content">
+        <h3>你的专属学习方案：<strong>{{ starting_label }}</strong></h3>
+        <p>{{ personalized_description }}</p>
+        <div class="banner-tags">
+            <span class="banner-tag">💻 {{ exp_labels.get(experience, experience) }}</span>
+            <span class="banner-tag">🎓 {{ style_labels.get(style, style) }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="roadmap-timeline">
+    {% for stage in personalized_stages %}
+    <div class="stage-card {% if stage.is_focus %}stage-focus{% else %}stage-dimmed{% endif %}">
+        {% if stage.badge %}
+        <span class="stage-badge {{ stage.badge_class }}">{{ stage.badge }}</span>
+        {% endif %}
+        <div class="stage-card-header">
+            <div class="stage-number">{{ loop.index }}</div>
+            <div class="stage-card-title">
+                <h2>{{ stage.name }}</h2>
+                <span class="stage-duration">⏱️ {{ stage.estimated_months }}</span>
+            </div>
+        </div>
+        <p class="stage-description">{{ stage.description }}</p>
+
+        <div class="courses-list">
+            {% for course in stage.courses %}
+            <div class="course-card">
+                <div class="course-header">
+                    <h3>
+                        <span class="course-num">{{ loop.index }}.</span>
+                        {{ course.name }}
+                    </h3>
+                    <span class="course-hours">🕐 {{ course.estimated_hours }} 小时</span>
+                </div>
+                <p class="course-desc">{{ course.description }}</p>
+
+                {% if course.exp_tip %}
+                <div class="course-tip exp-tip">{{ course.exp_tip }}</div>
+                {% endif %}
+                {% if course.style_tip %}
+                <div class="course-tip style-tip">{{ course.style_tip }}</div>
+                {% endif %}
+
+                <div class="course-resources">
+                    <strong>📚 推荐资源：</strong>
+                    <ul>
+                        {% for resource in course.resources %}
+                        <li>{{ resource }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="course-project">
+                    <strong>💻 实践项目：</strong>
+                    <span>{{ course.project_idea }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="detail-actions">
+    <a href="javascript:history.back()" class="btn-outline">🔄 返回推荐结果</a>
+    <a href="{{ url_for('index') }}" class="btn-primary">🎯 重新测评</a>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}你的学习路线推荐{% endblock %}
+
+{% block content %}
+<div class="result-header">
+    <h1>🎯 {% if name %}{{ name }}的{% endif %}学习路线推荐</h1>
+    <div class="result-meta">
+        <span class="meta-tag">📅 {{ grade_labels.get(grade, grade) }}</span>
+        <span class="meta-tag">💻 {{ exp_labels.get(experience, experience) }}</span>
+        <span class="meta-tag">🎓 {{ style_labels.get(style, style) }}</span>
+    </div>
+    <p class="result-intro">根据你的情况，我们为你推荐以下 <strong>{{ results|length }}</strong> 个最适合的方向：</p>
+</div>
+
+<div class="results-grid">
+    {% for result in results %}
+    <div class="result-card {% if loop.first %}featured{% endif %}">
+        {% if loop.first %}
+        <div class="featured-badge">🥇 最推荐</div>
+        {% endif %}
+
+        <div class="result-card-header">
+            <span class="track-icon-large">{{ result.track.icon }}</span>
+            <div class="match-badge">{{ result.match_percent }}% 匹配</div>
+        </div>
+
+        <h2 class="track-name">{{ result.track.name }}</h2>
+        <p class="track-description">{{ result.track.description }}</p>
+
+        <div class="match-tags">
+            {% for tag in result.matched_tags %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="reason-box">
+            <h4>💡 为什么推荐这个方向？</h4>
+            <ul>
+                {% for reason in result.reason %}
+                <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="stages-preview">
+            <h4>📋 学习路线预览</h4>
+            <div class="stages-timeline">
+                {% for stage in result.track.stages %}
+                <div class="stage-item">
+                    <span class="stage-dot"></span>
+                    <div class="stage-info">
+                        <strong>{{ stage.name }}</strong>
+                        <span class="stage-months">{{ stage.estimated_months }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="{{ url_for('roadmap_detail', track_id=result.track.id, experience=experience, style=style) }}" class="btn-secondary">
+            查看完整学习路线 →
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="result-actions">
+    <a href="{{ url_for('index') }}" class="btn-outline">🔄 重新测评</a>
+    <a href="{{ url_for('all_tracks') }}" class="btn-outline">📚 浏览全部方向</a>
+</div>
+{% endblock %}
